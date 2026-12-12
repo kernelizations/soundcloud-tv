@@ -99,6 +99,7 @@
     transcoderUrl: "",
     transcoderWarmed: false,
     useAudioEl: false,
+    tried: { mse: false, mp3: false, native: false },
     playAt: 0,
     loadedAt: 0,
     demoIndex: 0,
@@ -320,10 +321,12 @@
     state.widgetReady = false;
   }
 
-  function streamSrc(track) {
+  function streamSrc(track, format) {
     if (!track || typeof track.id !== "string") return null;
     if (!/^\d+$/.test(track.id)) return null;
-    return "/api/stream?room=" + state.room + "&id=" + track.id;
+    var src = "/api/stream?room=" + state.room + "&id=" + track.id;
+    if (format === "hls") src += "&format=hls";
+    return src;
   }
 
   // The transcoded MP3 plays through a real <audio> element; HLS/MSE need
@@ -483,9 +486,29 @@
   }
 
   function tryMediaFallback(reason) {
-    if (state.mode === "widget") return;
-    if (!state.hlsBroken && mseAvailable()) {
+    advancePlayback(reason);
+  }
+
+  // Attempt order per load: MSE/hls.js in the visible <video> (the YouTube
+  // browser path), then transcoded MP3 through <audio>, then native HLS,
+  // then the widget. Each layer marks itself tried so failures advance.
+  function advancePlayback(reason) {
+    if (state.mode === "widget" || state.demo) return;
+    var track = state.track;
+    if (!track || !streamSrc(track)) {
+      fallbackWidget(reason);
+      return;
+    }
+    if (!state.tried.mse && !state.hlsBroken && mseAvailable()) {
       loadHlsJs(reason);
+      return;
+    }
+    if (!state.tried.mp3 && state.transcoderUrl && !state.nativeBroken) {
+      loadAudioEl(reason);
+      return;
+    }
+    if (!state.tried.native && !state.nativeBroken) {
+      loadNativeVideo(reason);
       return;
     }
     fallbackWidget(reason);
@@ -493,12 +516,14 @@
 
   function loadHlsJs(reason) {
     var track = state.track;
-    var src = streamSrc(track);
+    var src = streamSrc(track, "hls");
     if (!src || state.mode === "widget") return;
 
+    state.tried.mse = true;
     state.mode = "audio";
     state.useAudioEl = false;
     el.player.style.display = "";
+    try { el.aplayer.pause(); } catch (e) { /* ignore */ }
     destroyFrame();
     el.host.className = "widget-host";
     el.host.setAttribute("aria-hidden", "true");
@@ -509,7 +534,7 @@
       if (!ok || typeof Hls === "undefined" || !Hls.isSupported()) {
         state.hlsBroken = true;
         addLog("media: hls.js unavailable in this browser", "bad");
-        fallbackWidget("MSE unavailable");
+        advancePlayback("MSE unavailable");
         return;
       }
 
@@ -529,7 +554,7 @@
           "bad"
         );
         state.hlsBroken = true;
-        fallbackWidget("hls.js fatal error");
+        advancePlayback("hls.js fatal error");
       });
       hlsInst.loadSource(src);
       hlsInst.attachMedia(el.player);
@@ -541,9 +566,69 @@
         if (state.mode !== "audio" || !state.hlsActive) return;
         if (state.gotPlay) return;
         state.hlsBroken = true;
-        fallbackWidget("MSE playback never started");
+        advancePlayback("MSE playback never started");
       }, 8000);
     });
+  }
+
+  function loadAudioEl(reason) {
+    var track = state.track;
+    var src = streamSrc(track);
+    if (!src || state.mode === "widget") return;
+
+    state.tried.mp3 = true;
+    state.mode = "audio";
+    state.useAudioEl = true;
+    el.player.style.display = "none";
+    destroyHls();
+    try { el.player.pause(); } catch (e) { /* ignore */ }
+    destroyFrame();
+    el.host.className = "widget-host";
+    el.host.setAttribute("aria-hidden", "true");
+    applyAudioVolume();
+    el.aplayer.src = src;
+    el.aplayer.load();
+    addLog("media: stream requested via audio/mp3" + (reason ? " (" + reason + ")" : ""), "");
+    audioPlay(el.aplayer);
+
+    var token = state.loadedAt;
+    window.setTimeout(function () {
+      if (token !== state.loadedAt) return;
+      if (state.mode !== "audio") return;
+      if (state.gotPlay) return;
+      state.nativeBroken = true;
+      advancePlayback("mp3 playback never started");
+    }, 180000);
+  }
+
+  function loadNativeVideo(reason) {
+    var track = state.track;
+    var src = streamSrc(track, "hls");
+    if (!src || state.mode === "widget") return;
+
+    state.tried.native = true;
+    state.mode = "audio";
+    state.useAudioEl = false;
+    el.player.style.display = "";
+    destroyHls();
+    try { el.aplayer.pause(); } catch (e) { /* ignore */ }
+    destroyFrame();
+    el.host.className = "widget-host";
+    el.host.setAttribute("aria-hidden", "true");
+    applyAudioVolume();
+    el.player.src = src;
+    el.player.load();
+    addLog("media: stream requested via video/hls" + (reason ? " (" + reason + ")" : ""), "");
+    audioPlay(el.player);
+
+    var token = state.loadedAt;
+    window.setTimeout(function () {
+      if (token !== state.loadedAt) return;
+      if (state.mode !== "audio") return;
+      if (state.gotPlay) return;
+      state.nativeBroken = true;
+      advancePlayback("native playback never started");
+    }, 6000);
   }
 
   function loadTrack(track, volume) {
@@ -575,47 +660,11 @@
 
     var src = streamSrc(track);
     if (src && !state.demo && state.room) {
+      state.tried = { mse: false, mp3: false, native: false };
       destroyHls();
-      if (!state.nativeBroken) {
-        // Transcoded MP3 (Render) plays through the <audio> element; native
-        // HLS (Safari, newer Chrome) through <video>. Tizen 2.3 rejects HLS
-        // with MEDIA_ERR_SRC_NOT_SUPPORTED, which lands in onAudioError and
-        // drops through to MSE/hls.js, then the widget.
-        state.mode = "audio";
-        state.useAudioEl = !!state.transcoderUrl;
-        el.player.style.display = state.useAudioEl ? "none" : "";
-        destroyFrame();
-        el.host.className = "widget-host";
-        el.host.setAttribute("aria-hidden", "true");
-        applyAudioVolume();
-        var media = activeEl();
-        media.src = src;
-        media.load();
-        addLog(
-          "media: stream requested via " + (state.useAudioEl ? "audio/mp3" : "video/hls"),
-          ""
-        );
-        audioPlay(media);
-
-        var token = state.loadedAt;
-        window.setTimeout(function () {
-          if (token !== state.loadedAt) return;
-          if (state.mode !== "audio") return;
-          if (state.gotPlay) return;
-          state.nativeBroken = true;
-          tryMediaFallback("native playback never started");
-          // With the Render transcoder configured, the first play of a track
-          // waits for a full transcode (and a cold free-tier instance can
-          // take ~30-60s to wake); give it up to 3 minutes before falling
-          // through to MSE/widget.
-        }, state.transcoderUrl ? 180000 : 6000);
-        return;
-      }
-
-      if (!state.hlsBroken && mseAvailable()) {
-        loadHlsJs("");
-        return;
-      }
+      stopAudio();
+      advancePlayback("");
+      return;
     }
 
     loadWidget("");
@@ -1256,6 +1305,27 @@
       if (!state.track || !state.track.url) return;
       addLog("test: reloading player", "warn");
       loadTrack(state.track, state.volume);
+    });
+
+    $("forceMse").addEventListener("click", function () {
+      if (!state.track || !state.track.url) return;
+      addLog("test: forcing MSE/video", "warn");
+      state.hlsBroken = false;
+      state.tried.mse = false;
+      state.mode = "audio";
+      loadHlsJs("manual test");
+    });
+
+    $("forceMp3").addEventListener("click", function () {
+      if (!state.track || !state.track.url || !state.transcoderUrl) {
+        showToast("MP3 path needs the transcoder");
+        return;
+      }
+      addLog("test: forcing MP3/audio", "warn");
+      state.nativeBroken = false;
+      state.tried.mp3 = false;
+      state.mode = "audio";
+      loadAudioEl("manual test");
     });
 
     document.addEventListener("keydown", function (event) {
