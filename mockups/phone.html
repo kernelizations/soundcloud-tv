@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SoundCloud TV — phone remote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/phone.css" />
+</head>
+<body class="phone">
+  <div class="phone-shell">
+    <header class="ph-head">
+      <div class="ph-brand">
+        <span class="brand__mark" aria-hidden="true">SC</span>
+        <span>TV remote</span>
+      </div>
+
+      <button class="status" id="tvStatus" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">TV online</span>
+      </button>
+    </header>
+
+    <div class="ph-body scroll">
+      <p class="offline-note" role="status">
+        <span aria-hidden="true">●</span>
+        TV is offline. Controls are paused until it reconnects.
+      </p>
+
+      <section class="np-card" aria-labelledby="phTitle">
+        <div class="np-card__top">
+          <div class="art art--1" id="phArt" role="img" aria-label="Album artwork"></div>
+          <div class="np-card__meta">
+            <p class="eyebrow">Now playing</p>
+            <p class="np-card__title" id="phTitle">Midnight Drive</p>
+            <p class="np-card__artist" id="phArtist">Nova Kite</p>
+          </div>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+
+        <div class="bar" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="bar__fill" id="phBar"></div>
+        </div>
+        <div class="times">
+          <span id="phCur">0:00</span>
+          <span id="phDur">3:48</span>
+        </div>
+      </section>
+
+      <form class="search" id="searchForm" role="search">
+        <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10.5 3a7.5 7.5 0 1 1-4.6 13.4l-3.2 3.2-1.4-1.4 3.2-3.2A7.5 7.5 0 0 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" />
+        </svg>
+        <label class="sr-only" for="q">Search SoundCloud or paste a track link</label>
+        <input id="q" type="search" placeholder="Search or paste a link…" autocomplete="off" spellcheck="false" />
+        <button class="btn btn--primary" type="submit">Go</button>
+      </form>
+
+      <div class="section-head">
+        <h2 id="listLabel">Results</h2>
+        <span class="count" id="count">5 tracks</span>
+      </div>
+
+      <div class="results" id="results" aria-labelledby="listLabel"></div>
+    </div>
+
+    <footer class="transport-bar">
+      <div class="mini-progress"><div class="mini-progress__fill" id="miniFill"></div></div>
+
+      <div class="controls">
+        <button class="cbtn" data-cmd="prev" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.2v14H6zM20 5.4v13.2L8.8 12z" /></svg>
+        </button>
+
+        <button class="cbtn cbtn--play" id="playBtn" data-cmd="toggle" aria-label="Pause">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8v14.4L20.2 12z" /></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8h3.6v14.4H7zM13.4 4.8H17v14.4h-3.6z" /></svg>
+        </button>
+
+        <button class="cbtn" data-cmd="next" aria-label="Next track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4 5.4v13.2L15.2 12z" /></svg>
+        </button>
+
+        <div class="vol-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h3.6L13 4.8v14.4L7.6 15H4z" />
+            <path d="M16 9.2a4 4 0 0 1 0 5.6l1.3 1.3a5.8 5.8 0 0 0 0-8.2z" opacity=".65" />
+          </svg>
+          <input class="range" id="vol" type="range" min="0" max="100" value="70" aria-label="TV volume" />
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script src="phone.js"></script>
+</body>
+</html>

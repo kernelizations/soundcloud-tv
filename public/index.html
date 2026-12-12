@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SoundCloud TV — your phone is the remote</title>
+    <meta
+      name="description"
+      content="Search SoundCloud on your phone, hear it on the TV. No app install, no casting, no reloads — just a four-character code."
+    />
+    <meta name="theme-color" content="#08080a" />
+    <meta property="og:title" content="SoundCloud TV" />
+    <meta
+      property="og:description"
+      content="Search SoundCloud on your phone, hear it on the TV."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/hub.css" />
+  </head>
+  <body class="hub">
+    <div class="hub-wrap">
+      <header class="hub-head">
+        <span class="badge"><span class="dot" aria-hidden="true"></span>v1 · private alpha</span>
+        <h1>SoundCloud <em>on the TV</em></h1>
+        <p class="lede">
+          Search from the couch, hear it through the big speakers. Your phone is the remote and
+          the TV is the stereo. The queue lives on the server, so a track never reloads when you
+          pick the next one.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn--primary btn--xl" href="/remote">Open the remote</a>
+          <a class="btn btn--ghost btn--xl" href="/tv">Set up the TV</a>
+        </div>
+
+        <div class="hub-meta">
+          <span class="chip">No app install</span>
+          <span class="chip">Works on old Tizen</span>
+          <span class="chip">Likes &amp; playlists import</span>
+          <span class="chip">Play history</span>
+        </div>
+      </header>
+
+      <main class="devices">
+        <figure class="device device--tv">
+          <div class="frame">
+            <div class="screen">
+              <iframe
+                src="/tv?demo=1"
+                data-logical="1280x720"
+                title="TV screen — now playing and transport"
+                scrolling="no"
+              ></iframe>
+            </div>
+          </div>
+          <div class="stand" aria-hidden="true"></div>
+          <figcaption class="caption">
+            <strong>TV</strong>
+            <span>16:9 · now playing, transport, widget log</span>
+            <a href="/tv" target="_blank" rel="noopener">open ↗</a>
+          </figcaption>
+        </figure>
+
+        <figure class="device device--phone">
+          <div class="frame">
+            <div class="screen">
+              <iframe
+                src="/remote?demo=1"
+                data-logical="390x844"
+                title="Phone remote — search, now playing, transport"
+                scrolling="no"
+              ></iframe>
+            </div>
+          </div>
+          <figcaption class="caption">
+            <strong>Phone</strong>
+            <span>search, queue, live TV state</span>
+            <a href="/remote" target="_blank" rel="noopener">open ↗</a>
+          </figcaption>
+        </figure>
+      </main>
+
+      <section class="steps" aria-label="How it works">
+        <article class="step">
+          <b>01</b>
+          <h3>Open the TV screen</h3>
+          <p>
+            Load <code>/tv</code> in the TV browser and press <em>Start listening</em> once —
+            browsers refuse to play audio before a tap. A four-letter room code appears.
+          </p>
+        </article>
+
+        <article class="step">
+          <b>02</b>
+          <h3>Pair the phone</h3>
+          <p>
+            Open <code>/remote</code> on your phone and type the code. That is the whole pairing
+            step: no account, no casting dialog, no app to install.
+          </p>
+        </article>
+
+        <article class="step">
+          <b>03</b>
+          <h3>Search, tap, listen</h3>
+          <p>
+            Type a song, search playlists, or paste a SoundCloud link. Tapping a result loads it
+            on the TV and turns the list into the queue, so <em>next</em> keeps playing.
+          </p>
+        </article>
+
+        <article class="step">
+          <b>04</b>
+          <h3>Bring your library</h3>
+          <p>
+            Type any public profile to import its likes and sets — no login. Everything the TV
+            loads lands in <em>Recent</em>, so you can replay it later.
+          </p>
+        </article>
+      </section>
+
+      <footer class="hub-foot">
+        <p>
+          Uses SoundCloud's public player widget. Not affiliated with SoundCloud. Search and
+          artwork come from their API through this server — no API keys ever reach your phone.
+        </p>
+        <nav class="hub-links" aria-label="Pages">
+          <a href="/tv">TV</a>
+          <a href="/remote">Remote</a>
+          <a href="/tv?demo=1">Preview</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script src="/js/landing.js"></script>
+  </body>
+</html>

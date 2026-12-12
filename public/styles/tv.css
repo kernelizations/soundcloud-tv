@@ -1,0 +1,813 @@
+/* ==========================================================================
+   TV — ten-foot UI, written for the Tizen 2.3 browser (2014 WebKit).
+
+   That engine drops any declaration it does not understand, so this file
+   deliberately avoids everything newer than ~2012: no CSS variables, no
+   clamp()/min()/max(), no grid, no flex gap, no aspect-ratio, no dvh,
+   no backdrop-filter. Fixed pixels, floats and solid colours only.
+   `base.css` styles the modern pages; every class the TV page uses is
+   re-declared here with explicit values so the page stands on its own.
+   ========================================================================== */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.tv {
+  overflow: hidden;
+  background: #08080a;
+  color: #f5f5f5;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+  font-size: 16px;
+}
+
+.tv-shell {
+  position: relative;
+  height: 100%;
+  padding: 26px 48px;
+  box-sizing: border-box;
+}
+
+/* --- top bar -------------------------------------------------------------- */
+
+.tv-top {
+  height: 40px;
+}
+
+.brand {
+  float: left;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a7a7ae;
+  line-height: 34px;
+}
+
+.brand__mark {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  border-radius: 8px;
+  border: 1px solid #ffffff;
+  background: #e8e8ea;
+  color: #0a0a0b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 32px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.brand__sep {
+  color: #6d6d74;
+  font-weight: 400;
+}
+
+.brand__mode {
+  color: #d4d4d8;
+}
+
+.tv-top__right {
+  float: right;
+  font-size: 13px;
+}
+
+.tv-top .pill,
+.tv-top .room-chip {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #2b2b2f;
+  background: #17171a;
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tv-top .pill .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  vertical-align: middle;
+}
+
+.tv-top .pill.is-bad {
+  color: #93939a;
+}
+
+.tv-top .pill.is-bad .dot {
+  background: #3a3a3f;
+}
+
+.tv-top .room-chip b {
+  color: #ffffff;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  letter-spacing: 0.18em;
+  margin-left: 4px;
+}
+
+.clock {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #93939a;
+}
+
+/* --- stage ---------------------------------------------------------------- */
+
+.stage {
+  padding-top: 36px;
+  text-align: center;
+}
+
+.nowplaying {
+  position: relative;
+  width: 1060px;
+  max-width: 100%;
+  height: 340px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.art-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+}
+
+.art-frame .art {
+  width: 340px;
+  height: 340px;
+  border-radius: 26px;
+  border: 1px solid #2b2b2f;
+  position: relative;
+  overflow: hidden;
+  background: #232328;
+}
+
+.art-frame .art img {
+  width: 340px;
+  height: 340px;
+  display: block;
+  border: 0;
+}
+
+.art--1 { background: #8f8f96; }
+.art--2 { background: #6d6d74; }
+.art--3 { background: #7e7e85; }
+.art--4 { background: #55555c; }
+.art--5 { background: #83838a; }
+.art--6 { background: #333338; }
+
+.np-info {
+  margin-left: 410px;
+  padding-top: 34px;
+}
+
+.np-info .eyebrow {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #a7a7ae;
+}
+
+.np-title {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  height: 118px;
+  overflow: hidden;
+}
+
+.np-artist {
+  margin: 10px 0 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  color: #a7a7ae;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.np-progress {
+  width: 600px;
+  max-width: 100%;
+  margin-top: 30px;
+}
+
+.np-progress .bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #1c1c1f;
+  border: 1px solid #26262a;
+  overflow: hidden;
+}
+
+.np-progress .bar__fill {
+  height: 8px;
+  width: 0%;
+  background: #f5f5f5;
+}
+
+.np-progress .times {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #93939a;
+}
+
+.np-progress .times span:last-child {
+  float: right;
+}
+
+/* --- transport ------------------------------------------------------------ */
+
+.transport {
+  display: inline-block;
+  margin-top: 36px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid #2b2b2f;
+  background: #131315;
+  text-align: center;
+}
+
+.tbtn {
+  display: inline-block;
+  vertical-align: middle;
+  width: 62px;
+  height: 62px;
+  margin: 0 6px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #3a3a3f;
+  background: #232326;
+  color: #d4d4d8;
+  font-size: 22px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.tbtn svg {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+.tbtn--play {
+  width: 82px;
+  height: 82px;
+  border-color: #ffffff;
+  background: #f5f5f5;
+  color: #0a0a0b;
+}
+
+.tbtn--play svg {
+  width: 34px;
+  height: 34px;
+}
+
+.tbtn--play .icon-pause { display: inline; }
+.tbtn--play .icon-play { display: none; }
+
+body.is-paused .tbtn--play .icon-play { display: inline; }
+body.is-paused .tbtn--play .icon-pause { display: none; }
+
+.tbtn--sm {
+  width: 44px;
+  height: 44px;
+}
+
+.tbtn--sm svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tbtn.is-muted {
+  color: #6d6d74;
+}
+
+.volume {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 14px;
+  padding-left: 18px;
+  border-left: 1px solid #2b2b2f;
+}
+
+.volume .range {
+  width: 150px;
+  vertical-align: middle;
+}
+
+.volume__value {
+  display: inline-block;
+  width: 34px;
+  margin-left: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #93939a;
+  vertical-align: middle;
+}
+
+/* --- footer --------------------------------------------------------------- */
+
+.tv-foot {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 24px;
+  height: 36px;
+  font-size: 13px;
+  color: #93939a;
+}
+
+.hint {
+  float: left;
+  line-height: 36px;
+}
+
+.hint kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 6px;
+  margin: 0 2px;
+  border-radius: 5px;
+  border: 1px solid #3a3a3f;
+  background: #18181a;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 12px;
+  color: #d4d4d8;
+  text-align: center;
+}
+
+.log-toggle {
+  float: right;
+}
+
+/* --- buttons (also used by log / unlock) ---------------------------------- */
+
+.btn {
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: 1px solid #3a3a3f;
+  background: #26262a;
+  color: #f5f5f5;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn--primary {
+  border-color: #ffffff;
+  background: #f5f5f5;
+  color: #0a0a0b;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #d4d4d8;
+}
+
+.btn--xl {
+  padding: 18px 36px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+/* --- diagnostics drawer --------------------------------------------------- */
+
+.log {
+  position: fixed;
+  right: 36px;
+  bottom: 72px;
+  z-index: 60;
+  width: 520px;
+  display: none;
+  border-radius: 18px;
+  border: 1px solid #3a3a3f;
+  background: #121214;
+}
+
+.log.is-open {
+  display: block;
+}
+
+.log__head {
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid #26262a;
+  line-height: 44px;
+}
+
+.log__title {
+  float: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a7a7ae;
+}
+
+.log__title .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #d4d4d8;
+  vertical-align: middle;
+}
+
+.log__head .btn {
+  float: right;
+  margin-top: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.log__body {
+  margin: 0;
+  padding: 12px 14px;
+  height: 190px;
+  overflow: auto;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #9a9aa1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log__body .ok { color: #f2f2f4; }
+.log__body .warn { color: #c4c4ca; }
+.log__body .bad { color: #f2f2f4; font-weight: 700; }
+.log__body .cmd { color: #b0b0b7; }
+
+.log__time {
+  color: #6d6d74;
+}
+
+.log__actions {
+  padding: 0 14px 14px 14px;
+}
+
+.log__actions .btn {
+  padding: 9px 10px;
+  font-size: 12px;
+  margin-right: 8px;
+}
+
+/* --- unlock overlay ------------------------------------------------------- */
+
+.unlock {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: none;
+  background: #050506;
+  text-align: center;
+}
+
+.unlock.is-open {
+  display: block;
+}
+
+.unlock__card {
+  width: 600px;
+  margin: 110px auto 0 auto;
+  padding: 44px 48px 36px 48px;
+  border-radius: 26px;
+  border: 1px solid #3a3a3f;
+  background: #141416;
+  text-align: center;
+}
+
+.unlock__kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #a7a7ae;
+}
+
+.unlock__title {
+  margin: 16px 0 0 0;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.unlock__sub {
+  margin: 12px 0 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #a7a7ae;
+}
+
+.unlock__card .btn {
+  margin-top: 30px;
+}
+
+.unlock__pair {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid #26262a;
+}
+
+.unlock__pair-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #93939a;
+}
+
+.unlock__pair-row {
+  margin-top: 12px;
+}
+
+.unlock__pair-code {
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #ffffff;
+  margin-right: 18px;
+  vertical-align: middle;
+}
+
+.unlock__pair-url {
+  display: inline-block;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 14px;
+  color: #a7a7ae;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #3a3a3f;
+  background: #1a1a1c;
+  vertical-align: middle;
+}
+
+.unlock__log {
+  margin: 18px 0 0 0;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 12px;
+  color: #93939a;
+}
+
+/* --- toast ---------------------------------------------------------------- */
+
+.tv-toast {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  z-index: 90;
+  width: 520px;
+  margin-left: -260px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid #3a3a3f;
+  background: #161618;
+  color: #f5f5f5;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  display: none;
+}
+
+.tv-toast.is-open {
+  display: block;
+}
+
+/* --- audio + widget fallback ---------------------------------------------- */
+
+/* The <video> element lives in the art frame at full size. Engines on old
+   TVs mute media elements they consider hidden (display:none, 1px, offscreen),
+   and MSE playback reached "playing" silently in a 4x4 box. The artwork is
+   shown as the poster; an audio-only stream never produces a frame, so the
+   poster stays up while sound plays. */
+.art-frame #player {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  border: 1px solid #2b2b2f;
+  background: #000000;
+  box-sizing: border-box;
+}
+
+/* The SoundCloud widget only appears when native playback fails. Hidden
+   iframes get throttled or muted by old TV browsers, so in fallback mode the
+   widget is shown for real, bottom-right, above the footer. */
+.widget-host {
+  display: none;
+}
+
+.widget-host.is-visible {
+  display: block;
+  position: fixed;
+  right: 24px;
+  bottom: 76px;
+  z-index: 40;
+  width: 340px;
+  height: 170px;
+  border-radius: 14px;
+  border: 1px solid #3a3a3f;
+  background: #000000;
+  overflow: hidden;
+}
+
+.widget-host iframe {
+  width: 340px;
+  height: 170px;
+  border: 0;
+}
+
+/* --- narrow screens ------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .tv-shell {
+    padding: 18px 22px;
+  }
+
+  .stage {
+    padding-top: 24px;
+  }
+
+  .nowplaying {
+    width: 100%;
+    height: auto;
+  }
+
+  .art-frame {
+    position: static;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+  }
+
+  .art-frame .art,
+  .art-frame .art img {
+    width: 200px;
+    height: 200px;
+  }
+
+  .np-info {
+    margin-left: 0;
+    padding-top: 20px;
+    text-align: center;
+  }
+
+  .np-title {
+    font-size: 34px;
+    height: auto;
+  }
+
+  .np-progress {
+    width: 100%;
+  }
+
+  .transport {
+    margin-top: 24px;
+  }
+
+  .tv-foot {
+    left: 22px;
+    right: 22px;
+  }
+
+  .unlock__card {
+    width: 86%;
+    margin-top: 60px;
+    padding: 32px 24px 26px 24px;
+  }
+
+  .log {
+    width: 92%;
+    right: 4%;
+  }
+}
+
+/* --- medium / short TV windows -------------------------------------------- */
+
+@media (max-width: 1150px) {
+  .nowplaying {
+    height: 270px;
+  }
+
+  .art-frame {
+    width: 270px;
+    height: 270px;
+  }
+
+  .art-frame .art,
+  .art-frame .art img {
+    width: 270px;
+    height: 270px;
+  }
+
+  .np-info {
+    margin-left: 330px;
+    padding-top: 22px;
+  }
+
+  .np-title {
+    font-size: 44px;
+    height: 94px;
+  }
+
+  .np-progress {
+    width: auto;
+    max-width: 460px;
+    margin-top: 22px;
+  }
+}
+
+@media (max-height: 640px) {
+  .stage {
+    padding-top: 14px;
+  }
+
+  .nowplaying {
+    height: 230px;
+  }
+
+  .art-frame {
+    width: 230px;
+    height: 230px;
+  }
+
+  .art-frame .art,
+  .art-frame .art img {
+    width: 230px;
+    height: 230px;
+  }
+
+  .np-info {
+    margin-left: 290px;
+    padding-top: 10px;
+  }
+
+  .np-title {
+    font-size: 40px;
+    height: 84px;
+  }
+
+  .np-artist {
+    font-size: 20px;
+  }
+
+  .np-progress {
+    margin-top: 16px;
+  }
+
+  .transport {
+    margin-top: 20px;
+    padding: 10px 18px;
+  }
+
+  .tbtn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .tbtn--play {
+    width: 68px;
+    height: 68px;
+  }
+}

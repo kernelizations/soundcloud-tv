@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: soundcloud-tv-transcoder
+    runtime: docker
+    dockerfilePath: ./transcoder/Dockerfile
+    dockerContext: ./transcoder
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_STREAMS
+        value: "2"

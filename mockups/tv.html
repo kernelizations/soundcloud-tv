@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SoundCloud TV — TV screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/tv.css" />
+</head>
+<body class="tv is-paused">
+  <div class="tv-shell">
+    <header class="tv-top">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">SC</span>
+        <span>SoundCloud</span>
+        <span class="brand__sep" aria-hidden="true">/</span>
+        <span class="brand__mode">TV</span>
+      </div>
+
+      <div class="tv-top__right">
+        <span class="pill" id="connPill">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="connText">TV relay connected</span>
+        </span>
+        <span class="clock" id="clock">21:42</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="nowplaying" aria-labelledby="npTitle">
+        <div class="art-frame">
+          <div class="art art--1" id="art" role="img" aria-label="Album artwork"></div>
+        </div>
+
+        <div class="np-info">
+          <p class="eyebrow">Now playing</p>
+          <h1 class="np-title" id="npTitle">Midnight Drive</h1>
+          <p class="np-artist" id="npArtist">Nova Kite</p>
+
+          <div class="np-progress">
+            <div class="bar" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+              <div class="bar__fill" id="barFill"></div>
+            </div>
+            <div class="times">
+              <span id="tCur">0:00</span>
+              <span id="tDur">3:48</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="transport" role="group" aria-label="Playback controls">
+        <button class="tbtn remote-focus" data-cmd="prev" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.2v14H6zM20 5.4v13.2L8.8 12z" /></svg>
+        </button>
+
+        <button class="tbtn tbtn--play remote-focus" id="playBtn" data-cmd="toggle" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8v14.4L20.2 12z" /></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8h3.6v14.4H7zM13.4 4.8H17v14.4h-3.6z" /></svg>
+        </button>
+
+        <button class="tbtn remote-focus" data-cmd="next" aria-label="Next track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4 5.4v13.2L15.2 12z" /></svg>
+        </button>
+
+        <div class="volume">
+          <button class="tbtn tbtn--sm remote-focus" data-cmd="mute" id="muteBtn" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h3.6L13 4.8v14.4L7.6 15H4z" />
+              <path d="M16 9.2a4 4 0 0 1 0 5.6l1.3 1.3a5.8 5.8 0 0 0 0-8.2z" opacity=".7" />
+            </svg>
+          </button>
+          <input class="range" id="vol" type="range" min="0" max="100" value="70" aria-label="Volume" />
+          <span class="volume__value" id="volValue">70</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="tv-foot">
+      <span class="hint">
+        <kbd>OK</kbd> play / pause
+        <span aria-hidden="true">·</span>
+        <kbd>◀</kbd><kbd>▶</kbd> skip
+        <span aria-hidden="true">·</span>
+        <kbd>L</kbd> diagnostics
+      </span>
+      <button class="btn btn--ghost log-toggle" id="logToggle" aria-expanded="false" aria-controls="log">
+        Diagnostics
+      </button>
+    </footer>
+  </div>
+
+  <section class="log" id="log" aria-label="Diagnostics log">
+    <div class="log__head">
+      <span class="log__title"><span class="dot" aria-hidden="true"></span> Widget log</span>
+      <button class="btn btn--ghost" id="logClose" aria-label="Close diagnostics">Close</button>
+    </div>
+    <pre class="log__body scroll" id="logBody"></pre>
+    <div class="log__actions">
+      <button class="btn" id="demoLoad">No-gesture load</button>
+      <button class="btn" id="demoError">Simulate error</button>
+    </div>
+  </section>
+
+  <div class="unlock is-open" id="unlock">
+    <div class="unlock__card">
+      <p class="unlock__kicker">SoundCloud on TV</p>
+      <h2 class="unlock__title">Tap OK to unlock audio</h2>
+      <p class="unlock__sub">Browsers keep sound blocked until you press a button once.</p>
+      <button class="btn btn--primary btn--xl remote-focus" id="unlockBtn">Start listening</button>
+      <p class="unlock__log" id="unlockLog">waiting for input…</p>
+    </div>
+  </div>
+
+  <div class="tv-toast" id="toast" role="status">Track unavailable on SoundCloud</div>
+
+  <script src="tv.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SoundCloud TV — UI mockups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/hub.css" />
+</head>
+<body class="hub">
+  <div class="hub-wrap">
+    <header class="hub-head">
+      <span class="badge"><span class="dot" aria-hidden="true"></span>Interaction mockups · v1</span>
+      <h1>SoundCloud <em>on the TV</em></h1>
+      <p class="lede">
+        Phone-first control for a ten-foot screen. Search from the couch, sound stays on the TV,
+        and nothing reloads. Both screens below are live — try them.
+      </p>
+      <div class="hub-meta">
+        <span class="chip">Flat beveled</span>
+        <span class="chip">10-foot UI</span>
+        <span class="chip">Rounded 14–26px</span>
+        <span class="chip">No build step</span>
+      </div>
+    </header>
+
+    <main class="devices">
+      <figure class="device device--tv">
+        <div class="frame">
+          <div class="screen">
+            <iframe src="tv.html?unlocked=1" title="TV screen mockup — now playing and transport"></iframe>
+          </div>
+        </div>
+        <div class="stand" aria-hidden="true"></div>
+        <figcaption class="caption">
+          <strong>TV</strong>
+          <span>16:9 · now playing, transport, unlock gate</span>
+          <a href="tv.html" target="_blank" rel="noopener">open ↗</a>
+        </figcaption>
+      </figure>
+
+      <figure class="device device--phone">
+        <div class="frame">
+          <div class="screen">
+            <iframe src="phone.html" title="Phone mockup — search, now playing, transport"></iframe>
+          </div>
+        </div>
+        <figcaption class="caption">
+          <strong>Phone</strong>
+          <span>390 × 844 · search, queue, TV state</span>
+          <a href="phone.html" target="_blank" rel="noopener">open ↗</a>
+        </figcaption>
+      </figure>
+    </main>
+
+    <footer class="hub-foot">
+      <div class="swatches">
+        <span class="swatch swatch--bg" title="Background #080A0D"></span>
+        <span class="swatch swatch--surface" title="Surface #14181F"></span>
+        <span class="swatch swatch--line" title="Hairline #232A35"></span>
+        <span class="swatch swatch--muted" title="Muted #8D97A6"></span>
+        <span class="swatch swatch--text" title="Text #F4F6FA"></span>
+        <span class="swatch swatch--accent" title="Accent #FF6A2B"></span>
+        <span class="swatches__label">Tokens in styles/base.css</span>
+      </div>
+      <p>
+        Static prototype: no server, no sockets. Press <code>L</code> on the TV screen for the
+        widget log, tap the phone's status pill to see the TV-offline state, and try the last
+        row in the phone list for the unplayable-track error.
+      </p>
+    </footer>
+  </div>
+
+  <script src="hub.js"></script>
+</body>
+</html>
