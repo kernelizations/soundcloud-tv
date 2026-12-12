@@ -573,10 +573,11 @@
           if (state.gotPlay) return;
           state.nativeBroken = true;
           tryMediaFallback("native playback never started");
-          // With the Render transcoder configured, a cold free-tier instance
-          // can take ~30-60s to wake; give the MP3 stream that long before
-          // falling through to MSE/widget.
-        }, state.transcoderUrl ? 50000 : 6000);
+          // With the Render transcoder configured, the first play of a track
+          // waits for a full transcode (and a cold free-tier instance can
+          // take ~30-60s to wake); give it up to 3 minutes before falling
+          // through to MSE/widget.
+        }, state.transcoderUrl ? 180000 : 6000);
         return;
       }
 
