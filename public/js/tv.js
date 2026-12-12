@@ -14,6 +14,11 @@
   var ROOM_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/;
   var DEMO = /[?&]demo=1/.test(window.location.search);
 
+  // 44-byte silent WAV, played inside the unlock click to "prime" the media
+  // element on engines that only unmute media started during a user gesture.
+  var SILENT_WAV =
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+
   var FALLBACK_POSTER =
     "data:image/svg+xml;charset=utf-8," +
     encodeURIComponent(
@@ -1062,6 +1067,47 @@
     addLog("preview mode  no relay, no widget", "");
   }
 
+  /* --- gesture-synced playback ---------------------------------------------- */
+
+  // Plays/pauses the media element synchronously inside a real click handler.
+  // Engines that only unmute media started during a user gesture (several old
+  // WebKit builds do exactly this, while still advancing currentTime muted)
+  // need play() to happen in the gesture task, not after a server round-trip.
+  function localToggle() {
+    if (state.demo || state.mode !== "audio" || !state.track) return;
+    if (state.playing) {
+      state.wantPlay = false;
+      try { el.player.pause(); } catch (e) { /* ignore */ }
+    } else {
+      state.wantPlay = true;
+      state.nudged = false;
+      state.playAt = Date.now();
+      audioPlay();
+    }
+  }
+
+  function primeAudio() {
+    try {
+      el.player.src = SILENT_WAV;
+      el.player.load();
+      var promise = el.player.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function () {});
+      }
+      addLog("audio primed inside unlock gesture", "ok");
+      window.setTimeout(function () {
+        if (state.track && state.mode === "audio" && state.playing) return;
+        try {
+          el.player.pause();
+          el.player.removeAttribute("src");
+          el.player.load();
+        } catch (e) { /* ignore */ }
+      }, 400);
+    } catch (e) {
+      addLog("audio prime failed", "warn");
+    }
+  }
+
   /* --- wiring ------------------------------------------------------------- */
 
   function bind() {
@@ -1071,6 +1117,9 @@
     el.player.addEventListener("ended", onAudioEnded, false);
     el.player.addEventListener("error", onAudioError, false);
     el.player.addEventListener("canplay", onAudioCanPlay, false);
+    el.player.addEventListener("click", function () {
+      localToggle();
+    });
 
     var cmdButtons = document.querySelectorAll("[data-cmd]");
     for (var i = 0; i < cmdButtons.length; i += 1) {
@@ -1085,7 +1134,12 @@
             showToast("Tap Start listening first");
             return;
           }
-          if (cmd === "toggle" || cmd === "next" || cmd === "prev") command(cmd);
+          if (cmd === "toggle") {
+            // Start/stop locally in this click, then let the server round-trip
+            // confirm the same state (the echoed command is idempotent).
+            localToggle();
+            command(cmd);
+          } else if (cmd === "next" || cmd === "prev") command(cmd);
           else if (cmd === "mute") postVolume(state.muted ? state.volume : 0);
         });
       })(cmdButtons[i]);
@@ -1111,11 +1165,14 @@
       addLog("audio unlocked by user gesture", "ok");
 
       if (state.pending) {
+        addLog("unlock: gesture-synced load", "ok");
         loadTrack(state.pending, state.volume);
         state.pending = null;
       } else if (state.track && state.track.url) {
+        addLog("unlock: gesture-synced load", "ok");
         loadTrack(state.track, state.volume);
       } else {
+        primeAudio();
         showToast("Waiting for a track from your phone");
       }
     });
