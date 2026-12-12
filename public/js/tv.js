@@ -68,6 +68,7 @@
     unlockUrl: $("unlockUrl"),
     toast: $("toast"),
     player: $("player"),
+    aplayer: $("aplayer"),
     host: $("widgetHost")
   };
 
@@ -97,6 +98,7 @@
     hlsActive: false,
     transcoderUrl: "",
     transcoderWarmed: false,
+    useAudioEl: false,
     playAt: 0,
     loadedAt: 0,
     demoIndex: 0,
@@ -324,18 +326,28 @@
     return "/api/stream?room=" + state.room + "&id=" + track.id;
   }
 
+  // The transcoded MP3 plays through a real <audio> element; HLS/MSE need
+  // the <video> element. activeEl() is whichever one the current load uses.
+  function activeEl() {
+    return state.useAudioEl ? el.aplayer : el.player;
+  }
+
   function applyAudioVolume() {
-    try {
-      el.player.muted = false;
-      el.player.volume = state.muted ? 0 : state.volume / 100;
-    } catch (e) {
-      /* some engines refuse volume before metadata loads */
+    var targets = [el.player, el.aplayer];
+    for (var i = 0; i < targets.length; i += 1) {
+      try {
+        targets[i].muted = false;
+        targets[i].volume = state.muted ? 0 : state.volume / 100;
+      } catch (e) {
+        /* some engines refuse volume before metadata loads */
+      }
     }
   }
 
-  function audioPlay() {
+  function audioPlay(media) {
+    var target = media || activeEl();
     try {
-      var promise = el.player.play();
+      var promise = target.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(function (err) {
           addLog("media: play() rejected " + (err && err.name ? err.name : ""), "warn");
@@ -347,12 +359,15 @@
   }
 
   function stopAudio() {
-    try {
-      el.player.pause();
-      el.player.removeAttribute("src");
-      el.player.load();
-    } catch (e) {
-      /* ignore */
+    var targets = [el.player, el.aplayer];
+    for (var i = 0; i < targets.length; i += 1) {
+      try {
+        targets[i].pause();
+        targets[i].removeAttribute("src");
+        targets[i].load();
+      } catch (e) {
+        /* ignore */
+      }
     }
   }
 
@@ -361,6 +376,8 @@
     if (!track || !track.url) return;
 
     state.mode = "widget";
+    state.useAudioEl = false;
+    el.player.style.display = "";
     state.volQueried = false;
     destroyHls();
     stopAudio();
@@ -480,6 +497,8 @@
     if (!src || state.mode === "widget") return;
 
     state.mode = "audio";
+    state.useAudioEl = false;
+    el.player.style.display = "";
     destroyFrame();
     el.host.className = "widget-host";
     el.host.setAttribute("aria-hidden", "true");
@@ -501,7 +520,7 @@
       hlsInst.on(Hls.Events.MANIFEST_PARSED, function () {
         addLog("media: hls.js manifest parsed", "ok");
         applyAudioVolume();
-        audioPlay();
+        audioPlay(el.player);
       });
       hlsInst.on(Hls.Events.ERROR, function (event, data) {
         if (!data || !data.fatal) return;
@@ -558,18 +577,25 @@
     if (src && !state.demo && state.room) {
       destroyHls();
       if (!state.nativeBroken) {
-        // First try: native HLS in the <video> element (Safari, newer Chrome).
-        // Tizen 2.3 rejects it with MEDIA_ERR_SRC_NOT_SUPPORTED, which lands
-        // in onAudioError and drops through to MSE/hls.js, then the widget.
+        // Transcoded MP3 (Render) plays through the <audio> element; native
+        // HLS (Safari, newer Chrome) through <video>. Tizen 2.3 rejects HLS
+        // with MEDIA_ERR_SRC_NOT_SUPPORTED, which lands in onAudioError and
+        // drops through to MSE/hls.js, then the widget.
         state.mode = "audio";
+        state.useAudioEl = !!state.transcoderUrl;
+        el.player.style.display = state.useAudioEl ? "none" : "";
         destroyFrame();
         el.host.className = "widget-host";
         el.host.setAttribute("aria-hidden", "true");
         applyAudioVolume();
-        el.player.src = src;
-        el.player.load();
-        addLog("media: HLS stream requested", "");
-        audioPlay();
+        var media = activeEl();
+        media.src = src;
+        media.load();
+        addLog(
+          "media: stream requested via " + (state.useAudioEl ? "audio/mp3" : "video/hls"),
+          ""
+        );
+        audioPlay(media);
 
         var token = state.loadedAt;
         window.setTimeout(function () {
@@ -614,7 +640,7 @@
   function callPause() {
     state.wantPlay = false;
     if (state.mode === "audio") {
-      try { el.player.pause(); } catch (e) { /* ignore */ }
+      try { activeEl().pause(); } catch (e) { /* ignore */ }
     } else {
       widgetCall("pause");
     }
@@ -953,8 +979,19 @@
 
   /* --- native audio events -------------------------------------------------- */
 
-  function onAudioPlaying() {
+  function mediaFromEvent(event) {
+    return (event && event.target) || activeEl();
+  }
+
+  function isPriming(media) {
+    var src = (media && media.currentSrc) || "";
+    return src.indexOf("data:audio/wav") === 0;
+  }
+
+  function onAudioPlaying(event) {
     if (state.mode !== "audio") return;
+    var media = mediaFromEvent(event);
+    if (media !== activeEl() || isPriming(media)) return;
     var first = !state.gotPlay;
     state.gotPlay = true;
     state.nudged = false;
@@ -965,9 +1002,10 @@
     addLog("media: playing", "ok");
     if (first) {
       addLog(
-        "media: element vol=" + el.player.volume +
-          " muted=" + el.player.muted +
-          " ready=" + el.player.readyState +
+        "media: element vol=" + media.volume +
+          " muted=" + media.muted +
+          " ready=" + media.readyState +
+          " el=" + (state.useAudioEl ? "audio" : "video") +
           " hls=" + (state.hlsActive ? "yes" : "no"),
         "warn"
       );
@@ -975,8 +1013,10 @@
     report(true);
   }
 
-  function onAudioPause() {
+  function onAudioPause(event) {
     if (state.mode !== "audio") return;
+    var pauseMedia = mediaFromEvent(event);
+    if (pauseMedia !== activeEl() || isPriming(pauseMedia)) return;
     if (state.wantPlay && Date.now() - state.playAt < 800) return;
     state.playing = false;
     renderPlayState();
@@ -985,13 +1025,15 @@
     report(true);
   }
 
-  function onAudioTime() {
+  function onAudioTime(event) {
     if (state.mode !== "audio") return;
-    var current = el.player.currentTime;
+    var media = mediaFromEvent(event);
+    if (media !== activeEl() || isPriming(media)) return;
+    var current = media.currentTime;
     if (typeof current === "number" && isFinite(current)) {
       state.position = current * 1000;
     }
-    var duration = el.player.duration;
+    var duration = media.duration;
     if (typeof duration === "number" && isFinite(duration) && duration > 0) {
       state.duration = duration * 1000;
     }
@@ -1004,8 +1046,11 @@
     report(false);
   }
 
-  function onAudioEnded() {
+  function onAudioEnded(event) {
     if (state.mode !== "audio") return;
+    var endedMedia = mediaFromEvent(event);
+    if (endedMedia !== activeEl() || isPriming(endedMedia)) return;
+    if (!state.track) return;
     if (Date.now() - state.loadedAt < 1500) return;
     addLog("media: ended  server advances the queue", "warn");
     state.playing = false;
@@ -1015,24 +1060,28 @@
     post("/api/report", { type: "finished" });
   }
 
-  function onAudioError() {
+  function onAudioError(event) {
     if (state.mode !== "audio" || state.demo) return;
+    var media = mediaFromEvent(event);
+    if (media !== activeEl() || isPriming(media)) return;
     if (state.hlsActive) return; // hls.js reports its own fatal errors
     state.nativeBroken = true;
-    var mediaError = el.player.error;
+    var mediaError = media.error;
     var code = mediaError ? mediaError.code : "?";
     var names = { 1: "aborted", 2: "network", 3: "decode", 4: "src-not-supported" };
     addLog(
       "media: error " + code + " (" + (names[code] || "?") + ") net=" +
-        el.player.networkState + " ready=" + el.player.readyState,
+        media.networkState + " ready=" + media.readyState,
       "bad"
     );
     tryMediaFallback("native media error " + code);
   }
 
-  function onAudioCanPlay() {
+  function onAudioCanPlay(event) {
     if (state.mode !== "audio") return;
-    if (state.wantPlay && !state.gotPlay) audioPlay();
+    var media = mediaFromEvent(event);
+    if (media !== activeEl() || isPriming(media)) return;
+    if (state.wantPlay && !state.gotPlay) audioPlay(media);
   }
 
   /* --- demo mode (landing page preview) ----------------------------------- */
@@ -1075,49 +1124,58 @@
   // need play() to happen in the gesture task, not after a server round-trip.
   function localToggle() {
     if (state.demo || state.mode !== "audio" || !state.track) return;
+    var media = activeEl();
     if (state.playing) {
       state.wantPlay = false;
-      try { el.player.pause(); } catch (e) { /* ignore */ }
+      try { media.pause(); } catch (e) { /* ignore */ }
     } else {
       state.wantPlay = true;
       state.nudged = false;
       state.playAt = Date.now();
-      audioPlay();
+      audioPlay(media);
+    }
+  }
+
+  function primeOne(media) {
+    try {
+      media.src = SILENT_WAV;
+      media.load();
+      var promise = media.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function () {});
+      }
+      window.setTimeout(function () {
+        if (media === activeEl() && state.track && state.mode === "audio" && state.playing) return;
+        try {
+          media.pause();
+          media.removeAttribute("src");
+          media.load();
+        } catch (e) { /* ignore */ }
+      }, 400);
+    } catch (e) {
+      /* ignore */
     }
   }
 
   function primeAudio() {
-    try {
-      el.player.src = SILENT_WAV;
-      el.player.load();
-      var promise = el.player.play();
-      if (promise && typeof promise.catch === "function") {
-        promise.catch(function () {});
-      }
-      addLog("audio primed inside unlock gesture", "ok");
-      window.setTimeout(function () {
-        if (state.track && state.mode === "audio" && state.playing) return;
-        try {
-          el.player.pause();
-          el.player.removeAttribute("src");
-          el.player.load();
-        } catch (e) { /* ignore */ }
-      }, 400);
-    } catch (e) {
-      addLog("audio prime failed", "warn");
-    }
+    primeOne(el.player);
+    primeOne(el.aplayer);
+    addLog("audio primed inside unlock gesture", "ok");
   }
 
   /* --- wiring ------------------------------------------------------------- */
 
   function bind() {
-    el.player.addEventListener("playing", onAudioPlaying, false);
-    el.player.addEventListener("pause", onAudioPause, false);
-    el.player.addEventListener("timeupdate", onAudioTime, false);
-    el.player.addEventListener("ended", onAudioEnded, false);
-    el.player.addEventListener("error", onAudioError, false);
-    el.player.addEventListener("canplay", onAudioCanPlay, false);
-    el.player.addEventListener("click", function () {
+    var medias = [el.player, el.aplayer];
+    for (var m = 0; m < medias.length; m += 1) {
+      medias[m].addEventListener("playing", onAudioPlaying, false);
+      medias[m].addEventListener("pause", onAudioPause, false);
+      medias[m].addEventListener("timeupdate", onAudioTime, false);
+      medias[m].addEventListener("ended", onAudioEnded, false);
+      medias[m].addEventListener("error", onAudioError, false);
+      medias[m].addEventListener("canplay", onAudioCanPlay, false);
+    }
+    el.art.parentNode.addEventListener("click", function () {
       localToggle();
     });
 
@@ -1250,7 +1308,7 @@
 
     if (!state.playing) return;
     if (state.mode === "audio") {
-      var current = el.player.currentTime;
+      var current = activeEl().currentTime;
       if (typeof current === "number" && isFinite(current)) {
         state.position = current * 1000;
       }
